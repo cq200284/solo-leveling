@@ -7,7 +7,7 @@
 <style>
   :root{
     --bg:#070b14;
-    --panel:rgba(20,26,48,.72);
+    --panel:rgba(20,26,48,.9);
     --gold:#e6c15a;
     --gold-soft:#f0d98c;
     --text:#e9e2cf;
@@ -15,7 +15,7 @@
     --line:rgba(230,193,90,.25);
     --jade:#7fd4c1;
   }
-  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent; touch-action:manipulation;}
   html,body{margin:0; padding:0; overflow-x:hidden;}
   body{
     background:
@@ -29,12 +29,12 @@
     -webkit-user-select:none; user-select:none;
   }
   .particles{position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden;}
-  .particle{position:absolute; bottom:-12px; border-radius:50%; animation:rise linear infinite;}
+  .particle{position:absolute; bottom:-12px; border-radius:50%; animation:rise linear infinite; will-change:transform,opacity;}
   @keyframes rise{
-    0%{transform:translateY(0) translateX(0); opacity:0;}
+    0%{transform:translate3d(0,0,0); opacity:0;}
     12%{opacity:.8;}
     90%{opacity:.2;}
-    100%{transform:translateY(-108vh) translateX(28px); opacity:0;}
+    100%{transform:translate3d(28px,-108vh,0); opacity:0;}
   }
   .wrap{position:relative; z-index:1; max-width:520px; margin:0 auto; padding:20px 16px;}
 
@@ -49,14 +49,13 @@
   .motto{
     margin:16px auto 0; text-align:center; font-size:15px; letter-spacing:2px;
     color:#ffd7a1; padding:12px 16px; border:1px solid var(--line); border-radius:10px;
-    background:rgba(230,193,90,.06); box-shadow:0 0 20px rgba(230,193,90,.08) inset;
+    background:rgba(230,193,90,.06);
   }
   .motto b{ color:var(--gold); }
 
   .panel{
     background:var(--panel); border:1px solid var(--line); border-radius:16px;
     padding:16px; margin-top:16px; box-shadow:0 8px 30px rgba(0,0,0,.4);
-    backdrop-filter:blur(6px);
   }
   .panel h2{ margin:0 0 12px; font-size:17px; letter-spacing:2px; color:var(--gold-soft); display:flex; align-items:baseline; gap:6px;}
   .panel h2 .tag{font-size:11px; color:var(--dim); letter-spacing:1px;}
@@ -69,9 +68,20 @@
   .progress-fill{ height:100%; border-radius:8px; transition:width .5s ease; background:linear-gradient(90deg,var(--jade),var(--gold)); box-shadow:0 0 12px rgba(230,193,90,.5);}
   .progress-label{ font-size:12px; color:var(--dim); }
 
+  /* 签到 */
+  .sign-btn{
+    display:block; width:100%; padding:16px; border-radius:14px; border:none; cursor:pointer;
+    font-family:inherit; font-size:19px; letter-spacing:4px; font-weight:bold;
+    background:linear-gradient(180deg,var(--gold),#b8860b); color:#241a05;
+    box-shadow:0 6px 24px rgba(230,193,90,.4); margin-top:0;
+  }
+  .sign-btn:active{ transform:scale(.98);}
+  .sign-btn.done{ background:linear-gradient(180deg,#2c3a2c,#1a261a); color:var(--jade); box-shadow:none; border:1px solid rgba(127,212,193,.4);}
+  .sign-hint{ text-align:center; font-size:12px; color:var(--dim); margin-top:10px; letter-spacing:1px;}
+
   /* 抽卡 */
   .cards{ display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin:8px 0 14px;}
-  .card{ position:relative; height:112px; transform-style:preserve-3d; transition:transform .6s; cursor:pointer;}
+  .card{ position:relative; height:112px; transform-style:preserve-3d; transition:transform .5s; cursor:pointer;}
   .card.flipped{ transform:rotateY(180deg);}
   .card .face{ position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden; border-radius:12px; display:flex; flex-direction:column; align-items:center; justify-content:center; border:1px solid var(--line); background:linear-gradient(160deg,#1a2440,#0d1322); }
   .card .back{ transform:rotateY(180deg); background:linear-gradient(160deg,#3a2a0a,#171005); border-color:var(--gold); box-shadow:0 0 16px rgba(230,193,90,.4);}
@@ -89,8 +99,17 @@
   .btn:active{ transform:scale(.98);}
   .btn:disabled{ opacity:.45; cursor:default;}
   .btn.primary{ background:linear-gradient(180deg,var(--gold),#b8860b); color:#241a05; border:none; font-weight:bold; box-shadow:0 6px 20px rgba(230,193,90,.3);}
-  .quest-result{ text-align:center; min-height:40px; margin-top:12px; font-size:15px; letter-spacing:1px;}
-  .quest-result .big{ font-size:20px; color:var(--gold);}
+  .btn.done{ background:linear-gradient(180deg,#2c3a2c,#1a261a); color:var(--jade); border:1px solid rgba(127,212,193,.4); box-shadow:none;}
+
+  .quest-list{ margin-top:12px;}
+  .quest-item{ display:flex; align-items:center; gap:10px; padding:11px 10px; border-bottom:1px dashed rgba(230,193,90,.15);}
+  .quest-item:last-child{ border-bottom:none;}
+  .quest-item .q-ic{ font-size:22px;}
+  .quest-item .q-name{ flex:1; font-size:15px; letter-spacing:1px;}
+  .quest-item .q-desc{ font-size:11px; color:var(--dim);}
+  .quest-item .q-btn{ padding:8px 16px; border-radius:10px; border:1px solid var(--line); background:rgba(230,193,90,.12); color:var(--gold-soft); font-size:14px; letter-spacing:1px; cursor:pointer; font-family:inherit;}
+  .quest-item .q-btn.done{ background:linear-gradient(180deg,#2c3a2c,#1a261a); color:var(--jade); border-color:rgba(127,212,193,.4);}
+  .quest-empty{ text-align:center; font-size:13px; color:var(--dim); padding:6px 0;}
 
   /* 事项 */
   .task-list{ list-style:none; margin:0; padding:0;}
@@ -116,7 +135,7 @@
   .daily-quote{ text-align:center; font-size:13px; color:var(--dim); letter-spacing:1px; margin-top:20px; padding:0 10px;}
 
   /* 突破动画 */
-  .breakthrough{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:50; background:rgba(5,7,12,.88); backdrop-filter:blur(4px);}
+  .breakthrough{ position:fixed; inset:0; display:none; align-items:center; justify-content:center; z-index:50; background:rgba(5,7,12,.9);}
   .breakthrough.show{ display:flex;}
   .breakthrough .inner{ text-align:center; animation:pop .5s ease;}
   .breakthrough .big{ font-size:46px; letter-spacing:6px; color:var(--gold); text-shadow:0 0 40px rgba(230,193,90,.8);}
@@ -141,11 +160,16 @@
   </div>
 
   <div class="panel">
-    <h2>🎴 今日天命 · 抽卡 <span class="tag">每日一次</span></h2>
+    <h2>☯ 每日签到</h2>
+    <button class="sign-btn" id="signBtn">签到 +10</button>
+    <div class="sign-hint" id="signHint">连续道心 N 天</div>
+  </div>
+
+  <div class="panel">
+    <h2>🎴 今日天命 · 抽卡 <span class="tag">每日 3 次</span></h2>
     <div class="cards" id="cards"></div>
     <button class="btn" id="drawBtn">🂠 抽取天命</button>
-    <div class="quest-result" id="questResult"></div>
-    <button class="btn primary" id="completeBtn" style="display:none">⛩️ 完成今日天命 +20</button>
+    <div class="quest-list" id="questList"></div>
   </div>
 
   <div class="panel">
@@ -177,9 +201,11 @@
 
 <script>
 (function(){
-  var STORAGE = 'soloLevelingState_v1';
+  var STORAGE = 'soloLevelingState_v2';
+  var SIGN_PTS = 10;
   var QUEST_PTS = 20;
   var ITEM_PTS = 10;
+  var DAILY_DRAW = 3;
 
   var REALMS = [
     {name:'练气', base:100, step:100, color:'#6fd6ff'},
@@ -219,7 +245,8 @@
   }
 
   function defaultState(){
-    return { points:0, totalEarned:0, date:todayStr(), lastActiveDate:null, streak:0, drawnCard:null, questCompleted:false, tasks:[] };
+    return { points:0, totalEarned:0, date:todayStr(), lastActiveDate:null, streak:0,
+      checkedIn:false, drawnCards:[], questDone:{}, tasks:[] };
   }
 
   var state;
@@ -230,10 +257,19 @@
     }catch(e){ state = defaultState(); }
     if(!state || typeof state.points !== 'number') state = defaultState();
     if(!Array.isArray(state.tasks)) state.tasks = [];
+    if(!Array.isArray(state.drawnCards)) state.drawnCards = [];
+    if(!state.questDone || typeof state.questDone !== 'object') state.questDone = {};
+    // 跨版本迁移：v1 的 drawnCard 是单数
+    if(typeof state.drawnCard !== 'undefined' && state.drawnCard !== null && state.drawnCards.length === 0){
+      state.drawnCards = [state.drawnCard];
+      if(state.questCompleted) state.questDone[state.drawnCard] = true;
+      delete state.drawnCard; delete state.questCompleted;
+    }
     if(state.date !== todayStr()){
       state.date = todayStr();
-      state.drawnCard = null;
-      state.questCompleted = false;
+      state.checkedIn = false;
+      state.drawnCards = [];
+      state.questDone = {};
       state.tasks.forEach(function(t){ t.done = false; });
     }
   }
@@ -297,9 +333,26 @@
     document.getElementById('streakNum').textContent = state.streak;
     document.getElementById('totalNum').textContent = state.totalEarned;
 
+    renderSign();
     renderCards();
     renderQuest();
     renderTasks();
+  }
+
+  function renderSign(){
+    var btn = document.getElementById('signBtn');
+    var hint = document.getElementById('signHint');
+    if(state.checkedIn){
+      btn.textContent = '✓ 今日已签到 +' + SIGN_PTS;
+      btn.className = 'sign-btn done';
+      btn.disabled = true;
+      hint.textContent = '道心已固，明日再来';
+    } else {
+      btn.textContent = '签到 +' + SIGN_PTS;
+      btn.className = 'sign-btn';
+      btn.disabled = false;
+      hint.textContent = '连续道心 ' + state.streak + ' 天';
+    }
   }
 
   function renderCards(){
@@ -307,7 +360,7 @@
     box.innerHTML = '';
     CARDS.forEach(function(c, i){
       var card = document.createElement('div');
-      card.className = 'card' + (state.drawnCard === i ? ' flipped' : '');
+      card.className = 'card' + (state.drawnCards.indexOf(i) !== -1 ? ' flipped' : '');
       card.innerHTML = '<div class="face front"><div class="q">?</div><div class="pattern">✦</div></div>' +
         '<div class="face back"><div class="ic">' + c.icon + '</div><div class="nm">' + c.name + '</div></div>';
       box.appendChild(card);
@@ -315,26 +368,38 @@
   }
 
   function renderQuest(){
-    var el = document.getElementById('questResult');
-    var btn = document.getElementById('completeBtn');
+    var list = document.getElementById('questList');
     var drawBtn = document.getElementById('drawBtn');
-    if(state.drawnCard === null){
-      el.innerHTML = '';
-      btn.style.display = 'none';
-      drawBtn.disabled = false;
-      drawBtn.textContent = '🂠 抽取天命';
-    } else {
-      var c = CARDS[state.drawnCard];
+    var left = DAILY_DRAW - state.drawnCards.length;
+
+    if(left <= 0){
       drawBtn.disabled = true;
-      drawBtn.textContent = '今日已抽取';
-      if(state.questCompleted){
-        el.innerHTML = '<div class="big">✓ 今日天命已完成</div><div style="color:var(--dim);font-size:13px;">' + c.icon + ' ' + c.name + ' · ' + c.desc + '</div>';
-        btn.style.display = 'none';
-      } else {
-        el.innerHTML = '<div>今日天命：<span class="big">' + c.icon + ' ' + c.name + '</span></div><div style="color:var(--dim);font-size:13px;">' + c.desc + '</div>';
-        btn.style.display = 'block';
-      }
+      drawBtn.textContent = '今日 3 次已用完';
+    } else {
+      drawBtn.disabled = false;
+      drawBtn.textContent = '🂠 抽取天命（剩 ' + left + ' 次）';
     }
+
+    list.innerHTML = '';
+    if(state.drawnCards.length === 0){
+      var empty = document.createElement('div');
+      empty.className = 'quest-empty';
+      empty.textContent = '尚未抽卡，点上方按钮抽取今日天命';
+      list.appendChild(empty);
+      return;
+    }
+
+    state.drawnCards.forEach(function(idx){
+      var c = CARDS[idx];
+      var done = !!state.questDone[idx];
+      var item = document.createElement('div');
+      item.className = 'quest-item';
+      item.innerHTML = '<div class="q-ic">' + c.icon + '</div>' +
+        '<div class="q-name">' + c.name + '<div class="q-desc">' + c.desc + '</div></div>' +
+        '<button class="q-btn' + (done ? ' done' : '') + '">' + (done ? '✓ 已完成' : '完成 +' + QUEST_PTS) + '</button>';
+      item.querySelector('.q-btn').addEventListener('click', function(){ completeQuest(idx); });
+      list.appendChild(item);
+    });
   }
 
   function renderTasks(){
@@ -377,15 +442,30 @@
     setTimeout(function(){ ov.classList.remove('show'); }, 2200);
   }
 
-  function draw(){
-    if(state.drawnCard !== null) return;
-    state.drawnCard = Math.floor(Math.random() * CARDS.length);
+  function signIn(){
+    if(state.checkedIn) return;
+    state.checkedIn = true;
+    addPoints(SIGN_PTS);
+    markActive();
     save(); render();
   }
 
-  function completeQuest(){
-    if(state.drawnCard === null || state.questCompleted) return;
-    state.questCompleted = true;
+  function draw(){
+    if(state.drawnCards.length >= DAILY_DRAW) return;
+    var remaining = [];
+    for(var i=0;i<CARDS.length;i++){
+      if(state.drawnCards.indexOf(i) === -1) remaining.push(i);
+    }
+    if(remaining.length === 0) return;
+    var idx = remaining[Math.floor(Math.random() * remaining.length)];
+    state.drawnCards.push(idx);
+    save(); render();
+  }
+
+  function completeQuest(idx){
+    if(state.drawnCards.indexOf(idx) === -1) return;
+    if(state.questDone[idx]) return;
+    state.questDone[idx] = true;
     addPoints(QUEST_PTS);
     markActive();
     save(); render();
@@ -419,15 +499,15 @@
 
   function makeParticles(){
     var box = document.getElementById('particles');
-    for(var i=0;i<18;i++){
+    for(var i=0;i<10;i++){
       var s = document.createElement('span');
       s.className = 'particle';
-      var size = 2 + Math.random()*5;
+      var size = 2 + Math.random()*4;
       var hue = Math.random() < 0.5 ? '111,214,255' : '230,193,90';
       s.style.width = size + 'px';
       s.style.height = size + 'px';
       s.style.left = (Math.random()*100) + '%';
-      s.style.animationDuration = (8 + Math.random()*12) + 's';
+      s.style.animationDuration = (10 + Math.random()*12) + 's';
       s.style.animationDelay = (Math.random()*10) + 's';
       s.style.background = 'radial-gradient(circle, rgba(' + hue + ',0.9), rgba(' + hue + ',0))';
       box.appendChild(s);
@@ -446,8 +526,8 @@
   setDailyQuote();
   render();
 
+  document.getElementById('signBtn').addEventListener('click', signIn);
   document.getElementById('drawBtn').addEventListener('click', draw);
-  document.getElementById('completeBtn').addEventListener('click', completeQuest);
   document.getElementById('addBtn').addEventListener('click', addTask);
   document.getElementById('taskInput').addEventListener('keydown', function(e){ if(e.key === 'Enter') addTask(); });
 })();
